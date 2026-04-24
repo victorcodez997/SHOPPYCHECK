@@ -1,0 +1,2290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShoppyCheck — Compare Prices Near You</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --g50: #f0fdf4;
+        --g100: #dcfce7;
+        --g200: #bbf7d0;
+        --g300: #86efac;
+        --g400: #4ade80;
+        --g500: #22c55e;
+        --g600: #16a34a;
+        --g700: #15803d;
+        --g800: #166534;
+        --g900: #14532d;
+        --g950: #052e16;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #060d08;
+        color: #fff;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* ── BG ATMOSPHERE ── */
+      .bg-mesh {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.07;
+      }
+      .orb-a {
+        width: 700px;
+        height: 700px;
+        background: var(--g500);
+        top: -200px;
+        right: -150px;
+      }
+      .orb-b {
+        width: 500px;
+        height: 500px;
+        background: #1a7a3c;
+        bottom: -150px;
+        left: -100px;
+      }
+      .orb-c {
+        width: 300px;
+        height: 300px;
+        background: var(--g400);
+        top: 40%;
+        left: 30%;
+        opacity: 0.03;
+      }
+      .grid-lines {
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        background-size: 60px 60px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ── NAV ── */
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 200;
+        padding: 18px 60px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .nav-logo {
+        font-family: "Outfit", sans-serif;
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: -0.5px;
+        color: #fff;
+      }
+      .nav-logo em {
+        color: var(--g400);
+        font-style: normal;
+      }
+      .nav-links {
+        display: flex;
+        gap: 32px;
+      }
+      .nav-links a {
+        color: rgba(255, 255, 255, 0.5);
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 400;
+        transition: color 0.2s;
+      }
+      .nav-links a:hover {
+        color: #fff;
+      }
+      .nav-cta {
+        background: var(--g600);
+        color: #fff;
+        border: none;
+        padding: 9px 22px;
+        border-radius: 100px;
+        font-size: 13px;
+        font-family: "DM Sans", sans-serif;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .nav-cta:hover {
+        background: var(--g500);
+      }
+
+      /* ── HERO ── */
+      .hero {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 460px;
+        align-items: center;
+        gap: 60px;
+        padding: 120px 60px 80px;
+        max-width: 1440px;
+        margin: 0 auto;
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(74, 222, 128, 0.08);
+        border: 1px solid rgba(74, 222, 128, 0.2);
+        padding: 5px 14px 5px 10px;
+        border-radius: 100px;
+        font-size: 12px;
+        color: var(--g400);
+        margin-bottom: 24px;
+      }
+      .badge-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--g400);
+        animation: blink 2s ease-in-out infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      h1 {
+        font-family: "Outfit", sans-serif;
+        font-size: clamp(42px, 5vw, 78px);
+        font-weight: 900;
+        line-height: 1.02;
+        letter-spacing: -3px;
+        margin-bottom: 20px;
+        color: #fff;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--g400);
+      }
+      .hero-p {
+        font-size: 17px;
+        color: rgba(255, 255, 255, 0.55);
+        line-height: 1.75;
+        max-width: 460px;
+        margin-bottom: 40px;
+      }
+      .hero-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 56px;
+      }
+      .btn-p {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--g500);
+        color: #fff;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 100px;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: "DM Sans", sans-serif;
+        cursor: pointer;
+        transition: all 0.22s;
+      }
+      .btn-p:hover {
+        background: var(--g400);
+        transform: translateY(-2px);
+      }
+      .btn-s {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 14px 28px;
+        border-radius: 100px;
+        font-size: 14px;
+        font-family: "DM Sans", sans-serif;
+        cursor: pointer;
+        transition: all 0.22s;
+      }
+      .btn-s:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+      .hero-stats {
+        display: flex;
+        gap: 48px;
+      }
+      .stat .val {
+        font-family: "Outfit", sans-serif;
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--g400);
+        letter-spacing: -1px;
+      }
+      .stat .lbl {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.4);
+        margin-top: 2px;
+      }
+
+      /* ── PHONE WRAPPER ── */
+      .phone-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+      .phone-frame {
+        width: 300px;
+        height: 620px;
+        background: #111;
+        border-radius: 46px;
+        border: 2px solid rgba(255, 255, 255, 0.12);
+        padding: 10px;
+        position: relative;
+        box-shadow:
+          0 50px 120px rgba(0, 0, 0, 0.7),
+          0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+          inset 0 2px 0 rgba(255, 255, 255, 0.08);
+      }
+      .phone-btns {
+        position: absolute;
+        right: -12px;
+        top: 100px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .phone-btn {
+        width: 4px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 2px;
+      }
+      .phone-btn.long {
+        height: 56px;
+      }
+      .phone-vol-left {
+        position: absolute;
+        left: -12px;
+        top: 80px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .phone-screen {
+        width: 100%;
+        height: 100%;
+        background: #fff;
+        border-radius: 38px;
+        overflow: hidden;
+        position: relative;
+      }
+      .phone-notch {
+        position: absolute;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90px;
+        height: 24px;
+        background: #111;
+        border-radius: 18px;
+        z-index: 30;
+      }
+
+      /* ── APP SCREENS ── */
+      .app-scr {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+          transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        transform: translateX(16px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .app-scr.active {
+        opacity: 1;
+        pointer-events: all;
+        transform: translateX(0);
+      }
+      .app-scr.exit {
+        opacity: 0;
+        transform: translateX(-16px);
+      }
+
+      /* SCREEN 1 — SPLASH */
+      #s0 {
+        background: linear-gradient(
+          160deg,
+          #166534 0%,
+          #15803d 50%,
+          #16a34a 100%
+        );
+      }
+      .splash-inner {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+      .splash-ring {
+        width: 96px;
+        height: 96px;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: ring-scale 2.2s ease-in-out infinite;
+      }
+      @keyframes ring-scale {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.06);
+        }
+      }
+      .splash-inner-circle {
+        width: 74px;
+        height: 74px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(8px);
+      }
+      .splash-icon-s {
+        fill: white;
+        width: 38px;
+        height: 38px;
+      }
+      .splash-wordmark {
+        font-family: "Outfit", sans-serif;
+        font-weight: 800;
+        font-size: 24px;
+        color: #fff;
+        letter-spacing: -0.8px;
+        margin-top: 4px;
+      }
+      .splash-wordmark span {
+        opacity: 0.65;
+      }
+      .splash-sub {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      .splash-bar {
+        width: 56px;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .splash-fill {
+        height: 100%;
+        background: #fff;
+        width: 0;
+        animation: fill-bar 2.8s ease-in-out infinite;
+      }
+      @keyframes fill-bar {
+        0% {
+          width: 0;
+        }
+        80% {
+          width: 100%;
+        }
+        100% {
+          width: 100%;
+        }
+      }
+      .splash-powered {
+        font-size: 9px;
+        color: rgba(255, 255, 255, 0.35);
+        position: absolute;
+        bottom: 20px;
+        width: 100%;
+        text-align: center;
+      }
+
+      /* SCREEN 2 — LOGIN */
+      #s1 {
+        background: #fff;
+      }
+      .login-hero {
+        background: linear-gradient(150deg, #f0fdf4 0%, #fff 70%);
+        padding: 56px 22px 20px;
+        text-align: center;
+      }
+      .login-logo-text {
+        font-family: "Outfit", sans-serif;
+        font-weight: 800;
+        font-size: 22px;
+        color: var(--g700);
+        letter-spacing: -0.8px;
+        margin-bottom: 2px;
+      }
+      .login-logo-text b {
+        color: var(--g500);
+        font-weight: 900;
+      }
+      .login-tagline-s {
+        font-size: 10px;
+        color: #9ca3af;
+        letter-spacing: 0.5px;
+        margin-bottom: 20px;
+      }
+      .login-title {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 19px;
+        color: #111;
+        line-height: 1.25;
+      }
+      .login-desc {
+        font-size: 11px;
+        color: #6b7280;
+        margin-top: 4px;
+      }
+      .login-sheet {
+        background: var(--g700);
+        border-radius: 28px 28px 0 0;
+        padding: 24px 18px;
+        margin-top: 20px;
+        flex: 1;
+        animation: sheet-rise 0.65s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+      }
+      @keyframes sheet-rise {
+        from {
+          transform: translateY(110%);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      .sheet-label {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.55);
+        text-align: center;
+        margin-bottom: 14px;
+        letter-spacing: 0.3px;
+      }
+      .login-opt {
+        background: #fff;
+        border-radius: 16px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: transform 0.15s;
+        border: 2px solid transparent;
+      }
+      .login-opt:hover {
+        transform: scale(1.015);
+        border-color: var(--g300);
+      }
+      .opt-icon-wrap {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .buyer-bg {
+        background: #dcfce7;
+      }
+      .seller-bg {
+        background: #fef3c7;
+      }
+      .opt-text {
+        flex: 1;
+      }
+      .opt-name {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 13px;
+        color: #111;
+      }
+      .opt-sub {
+        font-size: 10px;
+        color: #6b7280;
+        margin-top: 1px;
+      }
+      .opt-arr {
+        color: var(--g600);
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .login-or {
+        text-align: center;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.35);
+        margin: 10px 0;
+      }
+      .social-row {
+        display: flex;
+        gap: 8px;
+      }
+      .soc-btn {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        padding: 10px;
+        text-align: center;
+        font-size: 10px;
+        color: #fff;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .soc-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      /* SCREEN 3 — HOME */
+      #s2 {
+        background: #f7f9f7;
+      }
+      .home-top {
+        background: linear-gradient(160deg, var(--g800) 0%, var(--g600) 100%);
+        padding: 48px 20px 16px;
+      }
+      .home-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .greet-line {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .user-name {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 14px;
+        color: #fff;
+      }
+      .user-av {
+        width: 34px;
+        height: 34px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .loc-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.65);
+        margin-top: 6px;
+      }
+      .loc-row strong {
+        color: #fff;
+        font-weight: 600;
+      }
+      .search-card-home {
+        margin: 14px;
+        background: #fff;
+        border-radius: 20px;
+        padding: 18px 16px;
+        box-shadow: 0 6px 28px rgba(0, 0, 0, 0.09);
+        animation: card-up 1s cubic-bezier(0.34, 1.3, 0.64, 1) 0.2s both;
+      }
+      @keyframes card-up {
+        from {
+          transform: translateY(28px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      .card-q {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        color: #111;
+      }
+      .card-sq {
+        font-size: 11px;
+        color: #9ca3af;
+        margin-top: 3px;
+        margin-bottom: 14px;
+      }
+      .search-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f1f5f1;
+        border-radius: 12px;
+        padding: 10px 13px;
+        overflow: hidden;
+        animation: bar-reveal 0.9s cubic-bezier(0.34, 1.2, 0.64, 1) 0.9s both;
+      }
+      @keyframes bar-reveal {
+        from {
+          clip-path: inset(0 100% 0 0);
+          opacity: 0;
+        }
+        to {
+          clip-path: inset(0 0% 0 0);
+          opacity: 1;
+        }
+      }
+      .srch-ic {
+        font-size: 13px;
+        flex-shrink: 0;
+        color: var(--g600);
+      }
+      .srch-ph {
+        font-size: 11px;
+        color: #9ca3af;
+      }
+      .sug-area {
+        flex: 1;
+        padding: 0 14px 70px;
+        overflow-y: auto;
+      }
+      .sug-lbl {
+        font-size: 10px;
+        font-weight: 600;
+        color: #9ca3af;
+        letter-spacing: 0.8px;
+        margin: 12px 0 8px;
+      }
+      .sug-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 11px 13px;
+        margin-bottom: 7px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+        cursor: pointer;
+        border: 1.5px solid transparent;
+        transition: all 0.2s;
+        animation: card-slip-up 0.5s ease both;
+      }
+      .sug-card:hover {
+        border-color: var(--g300);
+        transform: translateY(-1px);
+      }
+      @keyframes card-slip-up {
+        from {
+          transform: translateY(18px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      .sug-card:nth-child(1) {
+        animation-delay: 1.1s;
+      }
+      .sug-card:nth-child(2) {
+        animation-delay: 1.25s;
+      }
+      .sug-card:nth-child(3) {
+        animation-delay: 1.4s;
+      }
+      .sug-card:nth-child(4) {
+        animation-delay: 1.55s;
+      }
+      .sug-em {
+        font-size: 22px;
+      }
+      .sug-inf {
+        flex: 1;
+        min-width: 0;
+      }
+      .sug-nm {
+        font-size: 12px;
+        font-weight: 600;
+        color: #111;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sug-dt {
+        font-size: 9.5px;
+        color: #6b7280;
+        margin-top: 1px;
+      }
+      .sug-pr {
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .sug-price {
+        font-family: "Outfit", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--g600);
+      }
+      .sug-fare {
+        font-size: 9px;
+        color: #9ca3af;
+        margin-top: 1px;
+      }
+
+      /* SCREEN 4 — SEARCH RESULTS */
+      #s3 {
+        background: #f7f9f7;
+      }
+      .result-top {
+        background: linear-gradient(160deg, var(--g800), var(--g600));
+        padding: 46px 18px 14px;
+        color: #fff;
+      }
+      .back-btn {
+        font-size: 10px;
+        opacity: 0.65;
+        margin-bottom: 6px;
+        cursor: pointer;
+      }
+      .res-title {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .res-sub {
+        font-size: 10.5px;
+        opacity: 0.65;
+        margin-top: 2px;
+      }
+      .res-srch-bar {
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        padding: 9px 13px;
+        margin-top: 11px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .res-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        padding: 13px 13px 70px;
+        overflow-y: auto;
+      }
+      .res-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.2s;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.06);
+      }
+      .res-card:hover,
+      .res-card.sel {
+        border-color: var(--g500);
+        box-shadow: 0 4px 16px rgba(22, 163, 74, 0.15);
+      }
+      .res-em {
+        font-size: 30px;
+        margin-bottom: 7px;
+      }
+      .res-nm {
+        font-size: 11px;
+        font-weight: 600;
+        color: #111;
+        line-height: 1.3;
+      }
+      .res-vr {
+        font-size: 9.5px;
+        color: #9ca3af;
+        margin-top: 2px;
+      }
+
+      /* SCREEN 5 — PRODUCT PAGE */
+      #s4 {
+        background: #f7f9f7;
+        overflow-y: auto;
+      }
+      .prod-top {
+        background: linear-gradient(160deg, var(--g800), var(--g600));
+        padding: 46px 18px 18px;
+        color: #fff;
+      }
+      .prod-title {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .prod-sub {
+        font-size: 10.5px;
+        opacity: 0.65;
+        margin-top: 2px;
+      }
+      .ctrl-card {
+        background: #fff;
+        margin: 13px;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+      }
+      .ctrl-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 0;
+      }
+      .ctrl-row + .ctrl-row {
+        border-top: 1px solid #f3f4f6;
+        margin-top: 6px;
+        padding-top: 12px;
+      }
+      .ctrl-lbl {
+        font-size: 10px;
+        font-weight: 600;
+        color: #9ca3af;
+        letter-spacing: 0.5px;
+      }
+      .qty-grp {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .qty-b {
+        width: 28px;
+        height: 28px;
+        background: #dcfce7;
+        color: var(--g700);
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.15s;
+      }
+      .qty-b:hover {
+        background: var(--g200);
+      }
+      .qty-n {
+        font-family: "Outfit", sans-serif;
+        font-weight: 800;
+        font-size: 17px;
+        color: #111;
+        min-width: 18px;
+        text-align: center;
+      }
+      .rad-grp {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        margin-left: 10px;
+      }
+      .rad-track {
+        flex: 1;
+        height: 4px;
+        background: #e5e7eb;
+        border-radius: 2px;
+        position: relative;
+        cursor: pointer;
+      }
+      .rad-fill {
+        height: 100%;
+        background: var(--g500);
+        border-radius: 2px;
+        width: 40%;
+        transition: 0.2s;
+      }
+      .rad-thumb {
+        position: absolute;
+        top: 50%;
+        left: 40%;
+        transform: translate(-50%, -50%);
+        width: 16px;
+        height: 16px;
+        background: var(--g600);
+        border: 3px solid #fff;
+        border-radius: 50%;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+        transition: 0.2s;
+      }
+      .rad-val {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--g600);
+        white-space: nowrap;
+      }
+      .vend-section {
+        padding: 0 13px 80px;
+      }
+      .vend-hd {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 13px;
+        color: #111;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .vend-count {
+        background: var(--g600);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 100px;
+      }
+      .vend-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 13px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        border: 2px solid transparent;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.06);
+        transition: all 0.2s;
+      }
+      .vend-card:hover,
+      .vend-card.best-v {
+        border-color: var(--g500);
+      }
+      .best-tag {
+        background: var(--g600);
+        color: #fff;
+        font-size: 8.5px;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 100px;
+        display: inline-block;
+        margin-bottom: 7px;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+      }
+      .vend-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .vend-nm {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #111;
+      }
+      .vend-pr {
+        font-family: "Outfit", sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--g600);
+      }
+      .vend-meta {
+        display: flex;
+        gap: 10px;
+        margin-top: 4px;
+      }
+      .vend-m {
+        font-size: 9.5px;
+        color: #6b7280;
+      }
+      .compare-note {
+        background: #fffbeb;
+        border-radius: 8px;
+        padding: 6px 9px;
+        margin-top: 8px;
+        font-size: 9.5px;
+        color: #78350f;
+        line-height: 1.45;
+      }
+      .vi-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 9px;
+      }
+      .vi-lbl {
+        font-size: 9px;
+        color: #9ca3af;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+      }
+      .vi-track {
+        flex: 1;
+        height: 4px;
+        background: #e5e7eb;
+        border-radius: 2px;
+      }
+      .vi-fill {
+        height: 100%;
+        border-radius: 2px;
+      }
+      .vi-score {
+        font-size: 10px;
+        font-weight: 800;
+      }
+      .c-good {
+        background: var(--g500);
+      }
+      .c-ok {
+        background: #f59e0b;
+      }
+      .c-bad {
+        background: #ef4444;
+      }
+      .t-good {
+        color: var(--g600);
+      }
+      .t-ok {
+        color: #b45309;
+      }
+      .t-bad {
+        color: #b91c1c;
+      }
+
+      /* SCREEN 6 — VENDOR DETAILS */
+      #s5 {
+        background: #f7f9f7;
+        overflow-y: auto;
+      }
+      .vd-top {
+        background: linear-gradient(160deg, var(--g800), var(--g600));
+        padding: 46px 18px 18px;
+        color: #fff;
+      }
+      .vd-name {
+        font-family: "Outfit", sans-serif;
+        font-weight: 800;
+        font-size: 19px;
+        letter-spacing: -0.3px;
+      }
+      .vd-tag {
+        font-size: 10.5px;
+        opacity: 0.65;
+        margin-top: 3px;
+      }
+      .vd-hero {
+        background: #fff;
+        margin: 13px;
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      }
+      .vd-hero-row {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+      }
+      .vd-av {
+        width: 52px;
+        height: 52px;
+        background: #dcfce7;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+      .vd-hero-info {
+        flex: 1;
+      }
+      .vd-hname {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 14px;
+        color: #111;
+      }
+      .vd-hprice {
+        font-size: 11px;
+        color: #6b7280;
+        margin-top: 2px;
+      }
+      .stars {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-top: 4px;
+      }
+      .star {
+        font-size: 12px;
+      }
+      .star.on {
+        color: #f59e0b;
+      }
+      .star.off {
+        color: #e5e7eb;
+      }
+      .star-cnt {
+        font-size: 9.5px;
+        color: #6b7280;
+        margin-left: 4px;
+      }
+      .consist-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #dcfce7;
+        color: var(--g800);
+        font-size: 9.5px;
+        font-weight: 700;
+        padding: 4px 11px;
+        border-radius: 100px;
+        margin-top: 8px;
+      }
+      .delivery-strip {
+        background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+        margin: 0 13px 10px;
+        border-radius: 14px;
+        padding: 13px 15px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        cursor: pointer;
+      }
+      .del-ic {
+        font-size: 26px;
+      }
+      .del-inf {
+        flex: 1;
+      }
+      .del-ttl {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 12.5px;
+        color: var(--g800);
+      }
+      .del-sub {
+        font-size: 10px;
+        color: var(--g600);
+        margin-top: 2px;
+      }
+      .del-arr {
+        font-size: 16px;
+        color: var(--g600);
+      }
+      .detail-list {
+        background: #fff;
+        margin: 0 13px 10px;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.06);
+      }
+      .dl-row {
+        display: flex;
+        align-items: center;
+        padding: 12px 14px;
+        gap: 11px;
+        border-bottom: 1px solid #f3f4f6;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .dl-row:last-child {
+        border-bottom: none;
+      }
+      .dl-row:hover {
+        background: #f9fafb;
+      }
+      .dl-ic {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+      }
+      .ic-g {
+        background: #dcfce7;
+      }
+      .ic-b {
+        background: #dbeafe;
+      }
+      .ic-y {
+        background: #fef9c3;
+      }
+      .ic-p {
+        background: #f3e8ff;
+      }
+      .dl-txt {
+        flex: 1;
+      }
+      .dl-t {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #111;
+      }
+      .dl-v {
+        font-size: 10px;
+        color: #6b7280;
+        margin-top: 1px;
+      }
+      .dl-arr {
+        font-size: 14px;
+        color: #d1d5db;
+      }
+      .contact-btn {
+        display: block;
+        background: linear-gradient(135deg, var(--g600), var(--g500));
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 15px;
+        font-size: 13px;
+        font-weight: 700;
+        font-family: "Outfit", sans-serif;
+        cursor: pointer;
+        margin: 0 13px 13px;
+        width: calc(100% - 26px);
+        text-align: center;
+        letter-spacing: 0.2px;
+        transition: 0.2s;
+      }
+      .contact-btn:hover {
+        opacity: 0.9;
+      }
+
+      /* BOTTOM NAV */
+      .bot-nav {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 58px;
+        background: #fff;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        z-index: 20;
+        border-radius: 0 0 38px 38px;
+      }
+      .nav-ic {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        cursor: pointer;
+        font-size: 18px;
+        padding: 4px 12px;
+      }
+      .nav-ic .nl {
+        font-size: 8px;
+        color: #9ca3af;
+      }
+      .nav-ic.on .nl {
+        color: var(--g600);
+      }
+
+      /* PHONE CONTROLS */
+      .scr-dots {
+        display: flex;
+        justify-content: center;
+        gap: 7px;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.18);
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .dot.on {
+        width: 22px;
+        background: var(--g400);
+      }
+      .scr-lbl {
+        text-align: center;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.3);
+        letter-spacing: 0.3px;
+      }
+      .nav-btns {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .nav-b {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.6);
+        padding: 8px 22px;
+        border-radius: 100px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .nav-b:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+      }
+
+      /* ── FEATURES SECTION ── */
+      .section-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 100px 60px;
+      }
+      .eyebrow {
+        font-size: 10.5px;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--g400);
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+      .sec-title {
+        font-family: "Outfit", sans-serif;
+        font-size: clamp(34px, 4vw, 54px);
+        font-weight: 900;
+        letter-spacing: -2px;
+        line-height: 1.05;
+        color: #fff;
+        margin-bottom: 14px;
+      }
+      .sec-sub {
+        font-size: 16px;
+        color: rgba(255, 255, 255, 0.45);
+        line-height: 1.75;
+        max-width: 460px;
+        margin-bottom: 60px;
+      }
+      .feat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .feat-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 22px;
+        padding: 28px 24px;
+        transition: all 0.3s;
+      }
+      .feat-card:hover {
+        background: rgba(74, 222, 128, 0.04);
+        border-color: rgba(74, 222, 128, 0.18);
+        transform: translateY(-3px);
+      }
+      .feat-ic {
+        width: 46px;
+        height: 46px;
+        background: rgba(74, 222, 128, 0.08);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 16px;
+      }
+      .feat-nm {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        color: #fff;
+        margin-bottom: 8px;
+      }
+      .feat-dsc {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.4);
+        line-height: 1.65;
+      }
+
+      /* ── HOW IT WORKS ── */
+      .steps-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 28px;
+        margin-top: 50px;
+      }
+      .step {
+        position: relative;
+      }
+      .step-n {
+        font-family: "Outfit", sans-serif;
+        font-size: 56px;
+        font-weight: 900;
+        color: rgba(74, 222, 128, 0.1);
+        line-height: 1;
+        margin-bottom: 14px;
+        letter-spacing: -2px;
+      }
+      .step-t {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        color: #fff;
+        margin-bottom: 8px;
+      }
+      .step-d {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.4);
+        line-height: 1.65;
+      }
+      .step-line {
+        position: absolute;
+        top: 28px;
+        right: -14px;
+        width: 28px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      /* ── CTA BANNER ── */
+      .cta-banner {
+        position: relative;
+        z-index: 1;
+        max-width: 1200px;
+        margin: 0 auto 80px;
+        padding: 0 60px;
+      }
+      .cta-inner {
+        background: linear-gradient(135deg, var(--g800) 0%, var(--g600) 100%);
+        border-radius: 28px;
+        padding: 60px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 40px;
+      }
+      .cta-copy {
+      }
+      .cta-t {
+        font-family: "Outfit", sans-serif;
+        font-size: 32px;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: -1px;
+        margin-bottom: 10px;
+      }
+      .cta-p {
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.65);
+      }
+      .cta-acts {
+        display: flex;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+      .btn-white {
+        background: #fff;
+        color: var(--g800);
+        border: none;
+        padding: 14px 28px;
+        border-radius: 100px;
+        font-size: 14px;
+        font-weight: 700;
+        font-family: "DM Sans", sans-serif;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .btn-white:hover {
+        background: #f0fdf4;
+      }
+      .btn-outline-w {
+        background: transparent;
+        color: #fff;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        padding: 14px 28px;
+        border-radius: 100px;
+        font-size: 14px;
+        font-family: "DM Sans", sans-serif;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .btn-outline-w:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        position: relative;
+        z-index: 1;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 36px 60px;
+        max-width: 1440px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .f-logo {
+        font-family: "Outfit", sans-serif;
+        font-weight: 800;
+        font-size: 18px;
+        color: var(--g400);
+        letter-spacing: -0.5px;
+      }
+      .f-links {
+        display: flex;
+        gap: 28px;
+      }
+      .f-links a {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.35);
+        text-decoration: none;
+        transition: 0.2s;
+      }
+      .f-links a:hover {
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .f-copy {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-mesh">
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+      <div class="orb orb-c"></div>
+    </div>
+    <div class="grid-lines"></div>
+
+    <!-- NAV -->
+    <nav>
+      <div class="nav-logo">Shoppy<em>Check</em></div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it Works</a>
+        <a href="#">For Sellers</a>
+        <a href="#">Download</a>
+      </div>
+      <button class="nav-cta">Get the App</button>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <div class="hero-badge">
+          <div class="badge-dot"></div>
+          Now live in Lagos, Nigeria
+        </div>
+        <h1>Shop smarter.<br /><em>Pay less.</em></h1>
+        <p class="hero-p">
+          ShoppyCheck finds you the best real price — factoring both what items
+          cost and what it costs you to get there. No more expensive trips for
+          "cheap" goods.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-p">📱 Download Free</button>
+          <button class="btn-s">Watch Demo →</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="val">2,400+</div>
+            <div class="lbl">Local vendors listed</div>
+          </div>
+          <div class="stat">
+            <div class="val">₦18k</div>
+            <div class="lbl">Average monthly savings</div>
+          </div>
+          <div class="stat">
+            <div class="val">4.9★</div>
+            <div class="lbl">User rating</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHONE MOCKUP -->
+      <div class="phone-wrap">
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-btns"><div class="phone-btn long"></div></div>
+          <div class="phone-vol-left">
+            <div class="phone-btn"></div>
+            <div class="phone-btn"></div>
+          </div>
+          <div class="phone-screen">
+            <!-- S0: SPLASH -->
+            <div class="app-scr active" id="s0">
+              <div class="splash-inner">
+                <div class="splash-ring">
+                  <div class="splash-inner-circle">
+                    <svg
+                      class="splash-icon-s"
+                      viewBox="0 0 40 40"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M8 20.5C8 15.8 11.5 12 16.5 11.2C21 10.5 24.5 13 25.8 16H30L25 24H22.5L24.5 19.5C23.8 17.5 21.8 15.5 19 15.5C15.8 15.5 13.5 17.8 13.5 20.5C13.5 23.2 15.8 25.5 19 25.5H30V29H19C13.5 29 8 25.2 8 20.5Z"
+                        fill="white"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="splash-wordmark">Shoppy<span>Check</span></div>
+                <div class="splash-sub">Compare · Save · Shop Smart</div>
+                <div class="splash-bar"><div class="splash-fill"></div></div>
+              </div>
+              <div class="splash-powered">Made for Nigerian shoppers</div>
+            </div>
+
+            <!-- S1: LOGIN -->
+            <div class="app-scr" id="s1">
+              <div class="login-hero">
+                <div class="login-logo-text">Shoppy<b>Check</b></div>
+                <div class="login-tagline-s">
+                  Prices that actually make sense
+                </div>
+                <div class="login-title">
+                  Welcome back 👋<br />How are you signing in?
+                </div>
+                <div class="login-desc">
+                  Choose your account type to continue
+                </div>
+              </div>
+              <div class="login-sheet">
+                <div class="sheet-label">SIGN IN AS</div>
+                <div class="login-opt" onclick="go(2)">
+                  <div class="opt-icon-wrap buyer-bg">🛍️</div>
+                  <div class="opt-text">
+                    <div class="opt-name">Buyer</div>
+                    <div class="opt-sub">Search & compare prices near you</div>
+                  </div>
+                  <div class="opt-arr">›</div>
+                </div>
+                <div class="login-opt" onclick="go(2)">
+                  <div class="opt-icon-wrap seller-bg">🏪</div>
+                  <div class="opt-text">
+                    <div class="opt-name">Seller / Vendor</div>
+                    <div class="opt-sub">List products, reach local buyers</div>
+                  </div>
+                  <div class="opt-arr">›</div>
+                </div>
+                <div class="login-or">— or continue with —</div>
+                <div class="social-row">
+                  <div class="soc-btn">G &nbsp;Google</div>
+                  <div class="soc-btn">f &nbsp;Facebook</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- S2: HOME -->
+            <div class="app-scr" id="s2">
+              <div class="home-top">
+                <div class="home-row">
+                  <div>
+                    <div class="greet-line">Good morning,</div>
+                    <div class="user-name">Adaeze ✨</div>
+                  </div>
+                  <div class="user-av">AO</div>
+                </div>
+                <div class="loc-row">
+                  📍 Ikeja, Lagos &nbsp;·&nbsp;
+                  <strong>36 stores nearby</strong>
+                </div>
+              </div>
+              <div class="search-card-home">
+                <div class="card-q">What would you like to buy?</div>
+                <div class="card-sq">
+                  Find the best prices from stores near you
+                </div>
+                <div class="search-wrap">
+                  <span class="srch-ic">🔍</span>
+                  <span class="srch-ph">Search for anything…</span>
+                </div>
+              </div>
+              <div class="sug-area">
+                <div class="sug-lbl">FREQUENTLY SEARCHED</div>
+                <div class="sug-card" onclick="go(3)">
+                  <span class="sug-em">🥚</span>
+                  <div class="sug-inf">
+                    <div class="sug-nm">Crate of Eggs</div>
+                    <div class="sug-dt">📍 0.4 km away</div>
+                  </div>
+                  <div class="sug-pr">
+                    <div class="sug-price">₦3,800</div>
+                    <div class="sug-fare">+₦200 fare</div>
+                  </div>
+                </div>
+                <div class="sug-card" onclick="go(3)">
+                  <span class="sug-em">🍚</span>
+                  <div class="sug-inf">
+                    <div class="sug-nm">Bag of Rice (50 kg)</div>
+                    <div class="sug-dt">📍 0.7 km away</div>
+                  </div>
+                  <div class="sug-pr">
+                    <div class="sug-price">₦82,000</div>
+                    <div class="sug-fare">+₦500 fare</div>
+                  </div>
+                </div>
+                <div class="sug-card" onclick="go(3)">
+                  <span class="sug-em">🍅</span>
+                  <div class="sug-inf">
+                    <div class="sug-nm">Tomato (Paint Bucket)</div>
+                    <div class="sug-dt">📍 1.2 km away</div>
+                  </div>
+                  <div class="sug-pr">
+                    <div class="sug-price">₦4,500</div>
+                    <div class="sug-fare">+₦350 fare</div>
+                  </div>
+                </div>
+                <div class="sug-card" onclick="go(3)">
+                  <span class="sug-em">🛢️</span>
+                  <div class="sug-inf">
+                    <div class="sug-nm">Groundnut Oil (5 L)</div>
+                    <div class="sug-dt">📍 0.9 km away</div>
+                  </div>
+                  <div class="sug-pr">
+                    <div class="sug-price">₦12,500</div>
+                    <div class="sug-fare">+₦300 fare</div>
+                  </div>
+                </div>
+              </div>
+              <div class="bot-nav">
+                <div class="nav-ic on">🏠<span class="nl">Home</span></div>
+                <div class="nav-ic">🔍<span class="nl">Search</span></div>
+                <div class="nav-ic">❤️<span class="nl">Saved</span></div>
+                <div class="nav-ic">👤<span class="nl">Profile</span></div>
+              </div>
+            </div>
+
+            <!-- S3: SEARCH RESULTS -->
+            <div class="app-scr" id="s3">
+              <div class="result-top">
+                <div class="back-btn" onclick="go(2)">← Back</div>
+                <div class="res-title">Results for "egg"</div>
+                <div class="res-sub">Choose the type you need</div>
+                <div class="res-srch-bar">🔍 &nbsp;egg</div>
+              </div>
+              <div class="res-grid">
+                <div class="res-card" onclick="go(4)">
+                  <div class="res-em">🥚</div>
+                  <div class="res-nm">White Egg (Single)</div>
+                  <div class="res-vr">Per piece · Grade A</div>
+                </div>
+                <div class="res-card sel" onclick="go(4)">
+                  <div class="res-em">🧺</div>
+                  <div class="res-nm">Crate of Eggs (30)</div>
+                  <div class="res-vr">Full crate · Mixed</div>
+                </div>
+                <div class="res-card" onclick="go(4)">
+                  <div class="res-em">🟤</div>
+                  <div class="res-nm">Brown Eggs (Dozen)</div>
+                  <div class="res-vr">12 pcs · Free range</div>
+                </div>
+                <div class="res-card" onclick="go(4)">
+                  <div class="res-em">📦</div>
+                  <div class="res-nm">Bulk Eggs (5 crates)</div>
+                  <div class="res-vr">150 pcs · Wholesale</div>
+                </div>
+                <div class="res-card" onclick="go(4)">
+                  <div class="res-em">🐣</div>
+                  <div class="res-nm">Small Eggs (Dozen)</div>
+                  <div class="res-vr">12 pcs · Pullet</div>
+                </div>
+                <div class="res-card" onclick="go(4)">
+                  <div class="res-em">⭐</div>
+                  <div class="res-nm">Extra Large (6 pcs)</div>
+                  <div class="res-vr">6 pcs · Premium</div>
+                </div>
+              </div>
+              <div class="bot-nav">
+                <div class="nav-ic on">🏠<span class="nl">Home</span></div>
+                <div class="nav-ic">🔍<span class="nl">Search</span></div>
+                <div class="nav-ic">❤️<span class="nl">Saved</span></div>
+                <div class="nav-ic">👤<span class="nl">Profile</span></div>
+              </div>
+            </div>
+
+            <!-- S4: PRODUCT PAGE -->
+            <div class="app-scr" id="s4">
+              <div class="prod-top">
+                <div class="back-btn" onclick="go(3)">← Back to results</div>
+                <div class="prod-title">Crate of Eggs (30 pcs)</div>
+                <div class="prod-sub">Set your quantity and search radius</div>
+              </div>
+              <div class="ctrl-card">
+                <div class="ctrl-row">
+                  <div class="ctrl-lbl">QUANTITY</div>
+                  <div class="qty-grp">
+                    <button class="qty-b" id="qminus">−</button>
+                    <div class="qty-n" id="qval">2</div>
+                    <button class="qty-b" id="qplus">+</button>
+                  </div>
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-lbl">SEARCH RADIUS</div>
+                  <div class="rad-grp">
+                    <div class="rad-track" id="radTrack">
+                      <div class="rad-fill" id="radFill"></div>
+                      <div class="rad-thumb" id="radThumb"></div>
+                    </div>
+                    <div class="rad-val" id="radVal">2 km</div>
+                  </div>
+                </div>
+              </div>
+              <div class="vend-section">
+                <div class="vend-hd">
+                  Nearby Vendors <span class="vend-count">8 found</span>
+                </div>
+                <!-- Best vendor -->
+                <div class="vend-card best-v" onclick="go(5)">
+                  <div class="best-tag">🏆 Best Value</div>
+                  <div class="vend-row">
+                    <div class="vend-nm">Mama Titi's Provisions</div>
+                    <div class="vend-pr">₦3,600</div>
+                  </div>
+                  <div class="vend-meta">
+                    <span class="vend-m">📍 0.3 km</span
+                    ><span class="vend-m">🚌 ₦150 fare</span>
+                  </div>
+                  <div class="vi-row">
+                    <span class="vi-lbl">VALUE INDEX</span>
+                    <div class="vi-track">
+                      <div class="vi-fill c-good" style="width: 92%"></div>
+                    </div>
+                    <span class="vi-score t-good">9.2</span>
+                  </div>
+                </div>
+                <div class="vend-card" onclick="go(5)">
+                  <div class="vend-row">
+                    <div class="vend-nm">Chike's Food Store</div>
+                    <div class="vend-pr">₦3,250</div>
+                  </div>
+                  <div class="vend-meta">
+                    <span class="vend-m">📍 1.1 km</span
+                    ><span class="vend-m">🚌 ₦700 fare</span>
+                  </div>
+                  <div class="compare-note">
+                    ₦350 cheaper, but ₦550 more in transport fare — you save
+                    ₦200 less overall
+                  </div>
+                  <div class="vi-row">
+                    <span class="vi-lbl">VALUE INDEX</span>
+                    <div class="vi-track">
+                      <div class="vi-fill c-ok" style="width: 68%"></div>
+                    </div>
+                    <span class="vi-score t-ok">6.8</span>
+                  </div>
+                </div>
+                <div class="vend-card" onclick="go(5)">
+                  <div class="vend-row">
+                    <div class="vend-nm">Alhaji Musa Market</div>
+                    <div class="vend-pr">₦3,100</div>
+                  </div>
+                  <div class="vend-meta">
+                    <span class="vend-m">📍 2.0 km</span
+                    ><span class="vend-m">🚌 ₦1,200 fare</span>
+                  </div>
+                  <div class="compare-note">
+                    ₦500 cheaper price, but ₦1,050 more in transport — not worth
+                    the journey
+                  </div>
+                  <div class="vi-row">
+                    <span class="vi-lbl">VALUE INDEX</span>
+                    <div class="vi-track">
+                      <div class="vi-fill c-bad" style="width: 44%"></div>
+                    </div>
+                    <span class="vi-score t-bad">4.4</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bot-nav">
+                <div class="nav-ic on">🏠<span class="nl">Home</span></div>
+                <div class="nav-ic">🔍<span class="nl">Search</span></div>
+                <div class="nav-ic">❤️<span class="nl">Saved</span></div>
+                <div class="nav-ic">👤<span class="nl">Profile</span></div>
+              </div>
+            </div>
+
+            <!-- S5: VENDOR DETAILS -->
+            <div class="app-scr" id="s5">
+              <div class="vd-top">
+                <div class="back-btn" onclick="go(4)">← Back to vendors</div>
+                <div class="vd-name">Mama Titi's Provisions</div>
+                <div class="vd-tag">Best value for Crate of Eggs</div>
+              </div>
+              <div class="vd-hero">
+                <div class="vd-hero-row">
+                  <div class="vd-av">🏪</div>
+                  <div class="vd-hero-info">
+                    <div class="vd-hname">Mama Titi's Provisions</div>
+                    <div class="vd-hprice">₦3,600 · Crate of Eggs (30 pcs)</div>
+                    <div class="stars">
+                      <span class="star on">★</span
+                      ><span class="star on">★</span
+                      ><span class="star on">★</span
+                      ><span class="star on">★</span
+                      ><span class="star off">★</span>
+                      <span class="star-cnt">(142 reviews)</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="consist-pill">✓ 94% Price Consistency Rating</div>
+              </div>
+              <div class="delivery-strip">
+                <div class="del-ic">🛵</div>
+                <div class="del-inf">
+                  <div class="del-ttl">Door Delivery Available</div>
+                  <div class="del-sub">Est. 30–45 mins · ₦800 delivery fee</div>
+                </div>
+                <div class="del-arr">›</div>
+              </div>
+              <div class="detail-list">
+                <div class="dl-row">
+                  <div class="dl-ic ic-g">📞</div>
+                  <div class="dl-txt">
+                    <div class="dl-t">Phone Number</div>
+                    <div class="dl-v">+234 803 456 7890</div>
+                  </div>
+                  <div class="dl-arr">›</div>
+                </div>
+                <div class="dl-row">
+                  <div class="dl-ic ic-b">📍</div>
+                  <div class="dl-txt">
+                    <div class="dl-t">Address</div>
+                    <div class="dl-v">12 Alade Market, Ikeja, Lagos</div>
+                  </div>
+                  <div class="dl-arr">›</div>
+                </div>
+                <div class="dl-row">
+                  <div class="dl-ic ic-g">🗺️</div>
+                  <div class="dl-txt">
+                    <div class="dl-t">Get Directions</div>
+                    <div class="dl-v">0.3 km · ~5 min walk</div>
+                  </div>
+                  <div class="dl-arr">›</div>
+                </div>
+                <div class="dl-row">
+                  <div class="dl-ic ic-y">🛍️</div>
+                  <div class="dl-txt">
+                    <div class="dl-t">View Other Items</div>
+                    <div class="dl-v">48 products from this seller</div>
+                  </div>
+                  <div class="dl-arr">›</div>
+                </div>
+              </div>
+              <button class="contact-btn">🛒 &nbsp;Contact Vendor</button>
+              <div style="height: 68px"></div>
+              <div class="bot-nav">
+                <div class="nav-ic on">🏠<span class="nl">Home</span></div>
+                <div class="nav-ic">🔍<span class="nl">Search</span></div>
+                <div class="nav-ic">❤️<span class="nl">Saved</span></div>
+                <div class="nav-ic">👤<span class="nl">Profile</span></div>
+              </div>
+            </div>
+          </div>
+          <!-- phone-screen -->
+        </div>
+        <!-- phone-frame -->
+
+        <div class="scr-dots">
+          <div class="dot on" onclick="go(0)"></div>
+          <div class="dot" onclick="go(1)"></div>
+          <div class="dot" onclick="go(2)"></div>
+          <div class="dot" onclick="go(3)"></div>
+          <div class="dot" onclick="go(4)"></div>
+          <div class="dot" onclick="go(5)"></div>
+        </div>
+        <div class="scr-lbl" id="slbl">Loading Screen</div>
+        <div class="nav-btns">
+          <button class="nav-b" onclick="prev()">← Prev</button>
+          <button class="nav-b" onclick="nxt()">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="section-wrap">
+      <div class="eyebrow">Why ShoppyCheck</div>
+      <div class="sec-title">Built for real<br />savings</div>
+      <div class="sec-sub">
+        Most apps show you a price tag. We show you the real cost — what you pay
+        for the item plus what you spend to get it. That's a different number.
+      </div>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="feat-ic">💰</div>
+          <div class="feat-nm">Value Index Ranking</div>
+          <div class="feat-dsc">
+            Every vendor is scored using a smart index that combines item price
+            and transport fare, so the cheapest trip wins, not just the cheapest
+            item.
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ic">📍</div>
+          <div class="feat-nm">Radius-Based Search</div>
+          <div class="feat-dsc">
+            Set your preferred travel distance — from 0.5 km to 10 km. Only
+            vendors you can realistically reach appear in your results.
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ic">🔍</div>
+          <div class="feat-nm">Smart Type Matching</div>
+          <div class="feat-dsc">
+            Search "egg" and see every available variation — single, crate,
+            brown, bulk, pullet, premium. Find exactly what you want, not just
+            what's listed.
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ic">📊</div>
+          <div class="feat-nm">Price Consistency Score</div>
+          <div class="feat-dsc">
+            Know before you go whether a vendor's prices fluctuate wildly or
+            stay reliable. No more arriving to find a different price than
+            advertised.
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ic">🛵</div>
+          <div class="feat-nm">Door Delivery</div>
+          <div class="feat-dsc">
+            Request delivery directly from the vendor through the app. Save the
+            trip entirely and still get the best value deal delivered to you.
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ic">🏪</div>
+          <div class="feat-nm">Seller Dashboard</div>
+          <div class="feat-dsc">
+            Vendors list products, update prices in real time, manage their
+            store, and reach thousands of nearby buyers — all in one clean
+            dashboard.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" class="section-wrap" style="padding-top: 40px">
+      <div class="eyebrow">How it works</div>
+      <div class="sec-title">Four steps to<br />smarter shopping</div>
+      <div class="steps-row">
+        <div class="step">
+          <div class="step-n">01</div>
+          <div class="step-t">Search your item</div>
+          <div class="step-d">
+            Type what you need. ShoppyCheck shows every available variation near
+            you — sizes, grades, quantities.
+          </div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step">
+          <div class="step-n">02</div>
+          <div class="step-t">Pick the type</div>
+          <div class="step-d">
+            Choose the exact variant. Set your quantity and search radius.
+            ShoppyCheck scans the area instantly.
+          </div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step">
+          <div class="step-n">03</div>
+          <div class="step-t">Compare vendors</div>
+          <div class="step-d">
+            See vendors ranked by value — with clear breakdowns of where you
+            save on price versus transport fare.
+          </div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step">
+          <div class="step-n">04</div>
+          <div class="step-t">Buy or get directions</div>
+          <div class="step-d">
+            Call the vendor, get walking/driving directions, or request door
+            delivery — all from one page.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="cta-banner">
+      <div class="cta-inner">
+        <div class="cta-copy">
+          <div class="cta-t">Ready to stop overpaying?</div>
+          <div class="cta-p">
+            Join thousands of Lagos shoppers who've already made the switch.
+          </div>
+        </div>
+        <div class="cta-acts">
+          <button class="btn-white">📱 Download for iOS</button>
+          <button class="btn-outline-w">📱 Get on Android</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="f-logo">ShoppyCheck</div>
+      <div class="f-links">
+        <a href="#">Features</a>
+        <a href="#">For Sellers</a>
+        <a href="#">Privacy</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="f-copy">© 2025 ShoppyCheck · Made for Nigerian shoppers</div>
+    </footer>
+
+    <script>
+      const screens = document.querySelectorAll(".app-scr");
+      const dots = document.querySelectorAll(".dot");
+      const labels = [
+        "Loading Screen",
+        "Login — Buyer & Seller",
+        "Home — Search & Suggestions",
+        "Search Results — Egg Types",
+        "Product — Vendor Comparison",
+        "Vendor Details Page",
+      ];
+      let cur = 0;
+
+      function go(n) {
+        screens[cur].classList.remove("active");
+        dots[cur].classList.remove("on");
+        cur = n;
+        screens[cur].classList.add("active");
+        dots[cur].classList.add("on");
+        document.getElementById("slbl").textContent = labels[cur];
+      }
+
+      function nxt() {
+        if (cur < screens.length - 1) go(cur + 1);
+      }
+      function prev() {
+        if (cur > 0) go(cur - 1);
+      }
+
+      // Qty stepper
+      let qty = 2;
+      document.getElementById("qminus").onclick = () => {
+        if (qty > 1) {
+          qty--;
+          document.getElementById("qval").textContent = qty;
+        }
+      };
+      document.getElementById("qplus").onclick = () => {
+        if (qty < 20) {
+          qty++;
+          document.getElementById("qval").textContent = qty;
+        }
+      };
+
+      // Radius slider (drag simulation)
+      const track = document.getElementById("radTrack");
+      const fill = document.getElementById("radFill");
+      const thumb = document.getElementById("radThumb");
+      const radVal = document.getElementById("radVal");
+      let dragging = false;
+
+      function setRadius(pct) {
+        pct = Math.max(0.05, Math.min(1, pct));
+        fill.style.width = pct * 100 + "%";
+        thumb.style.left = pct * 100 + "%";
+        const km = Math.round(pct * 10 * 10) / 10;
+        radVal.textContent = km + " km";
+      }
+      setRadius(0.2);
+
+      track.addEventListener("mousedown", (e) => {
+        dragging = true;
+        handleDrag(e);
+      });
+      track.addEventListener("touchstart", (e) => {
+        dragging = true;
+        handleTouch(e);
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (dragging) handleDrag(e);
+      });
+      window.addEventListener("touchmove", (e) => {
+        if (dragging) handleTouch(e);
+      });
+      window.addEventListener("mouseup", () => (dragging = false));
+      window.addEventListener("touchend", () => (dragging = false));
+
+      function handleDrag(e) {
+        const rect = track.getBoundingClientRect();
+        const pct = (e.clientX - rect.left) / rect.width;
+        setRadius(pct);
+      }
+      function handleTouch(e) {
+        const rect = track.getBoundingClientRect();
+        const pct = (e.touches[0].clientX - rect.left) / rect.width;
+        setRadius(pct);
+      }
+
+      // Auto-advance splash after 3s
+      setTimeout(() => {
+        if (cur === 0) go(1);
+      }, 3000);
+    </script>
+  </body>
+</html>
